@@ -15,6 +15,16 @@ build:move("libdeflate-1.25", "libdeflate")
 local srcDir = build.outDir .. "/libdeflate"
 local buildDir = srcDir .. "/build"
 
+-- CMake tries out a compiler by linking a program, and a library for the web is no program.
+if build:feature("web") then
+	local sources = { "utils", "adler32", "crc32", "deflate_compress", "deflate_decompress", "gzip_compress", "gzip_decompress",
+		"zlib_compress", "zlib_decompress" }
+	local args = { "-O2", "-shared", "-Ilibdeflate", "-o", libName }
+	for _, name in ipairs(sources) do args[#args + 1] = "libdeflate/lib/" .. name .. ".c" end
+	build:cc(args)
+	return
+end
+
 build:sh('cmake -S "' .. srcDir .. '" -B "' .. buildDir .. '" -GNinja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON')
 build:sh('cmake --build "' .. buildDir .. '" --parallel')
 
