@@ -62,6 +62,7 @@ jobs:
         uses: lde-org/setup-lde@master
         with:
           version: nightly
+          toolchain: true
 
       - name: Run tests
         if: "!matrix.android"
