@@ -1,5 +1,10 @@
 local build = require("lde-build")
 
+-- lde locks in what a build starts, and ninja does not work like that on Windows: it cannot open its own pipes.
+local GENERATOR = jit.os == "Windows" and '-G "MinGW Makefiles" -DCMAKE_MAKE_PROGRAM="%MAKE%"' or "-GNinja"
+-- Without a number, make starts everything at once.
+local PARALLEL = jit.os == "Windows" and " --parallel %NUMBER_OF_PROCESSORS%" or " --parallel"
+
 local isWindows = jit.os == "Windows"
 local isMac = jit.os == "OSX"
 local libName = isWindows and "deflate.dll" or (isMac and "libdeflate.dylib" or "libdeflate.so")
@@ -25,8 +30,8 @@ if build:feature("web") then
 	return
 end
 
-build:sh('cmake -S "' .. srcDir .. '" -B "' .. buildDir .. '" -GNinja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON')
-build:sh('cmake --build "' .. buildDir .. '" --parallel')
+build:sh('cmake -S "' .. srcDir .. '" -B "' .. buildDir .. '" ' .. GENERATOR .. ' -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON')
+build:sh('cmake --build "' .. buildDir .. '"' .. PARALLEL)
 
 if isWindows then
 	-- libdeflate's cmake target names the shared library libdeflate.dll.
