@@ -34,10 +34,8 @@ ffi.cdef [[
   uint32_t libdeflate_adler32(uint32_t adler, const void *buffer, size_t len);
 ]]
 
-local here = debug.getinfo(1, "S").source:sub(2):match("(.*[/\\])") or ""
-local sep = string.sub(package.config, 1, 1)
-local libName = sep == "\\" and "deflate.dll" or (jit.os == "OSX" and "libdeflate.dylib" or "libdeflate.so")
-local lib = ffi.load(here .. libName)
+-- A file on package.cpath, like any module, and a part of the program once that is compiled.
+local lib = ffi.load(package.searchpath("deflate-sys.libdeflate", package.cpath) or "deflate-sys.libdeflate")
 
 local RESULT_NAMES = {
 	[0] = "success",

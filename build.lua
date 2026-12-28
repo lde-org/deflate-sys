@@ -7,7 +7,7 @@ local PARALLEL = jit.os == "Windows" and " --parallel %NUMBER_OF_PROCESSORS%" or
 
 local isWindows = jit.os == "Windows"
 local isMac = jit.os == "OSX"
-local libName = isWindows and "deflate.dll" or (isMac and "libdeflate.dylib" or "libdeflate.so")
+local libName = isWindows and "libdeflate.dll" or (isMac and "libdeflate.dylib" or "libdeflate.so")
 
 local url = "https://github.com/ebiggers/libdeflate/releases/download/v1.25/libdeflate-1.25.tar.gz"
 local tarball = "libdeflate-1.25.tar.gz"
